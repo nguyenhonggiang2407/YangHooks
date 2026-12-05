@@ -137,12 +137,22 @@ export function createApp(options = {}) {
           return send(res, store.rotate(owner, id, payload.version));
         }
         if (action === 'export' && req.method === 'GET') {
-          const events = store.export(owner, id);
+          const view = url.searchParams.get('view') ?? 'full',
+            events = store.export(owner, id, view);
           res.writeHead(200, {
             'Content-Type': 'application/json; charset=utf-8',
-            'Content-Disposition': 'attachment; filename="yanghooks-events.json"',
+            'Content-Disposition':
+              view === 'metadata'
+                ? 'attachment; filename="yanghooks-metadata.json"'
+                : 'attachment; filename="yanghooks-events.json"',
           });
-          return res.end(JSON.stringify({ protocol: 'yanghooks-v1', events }, null, 2));
+          return res.end(
+            JSON.stringify(
+              { protocol: 'yanghooks-v1', ...(view === 'metadata' ? { view } : {}), events },
+              null,
+              2,
+            ),
+          );
         }
         if (action === 'send' && req.method === 'POST') {
           const payload = await readJSON(req),

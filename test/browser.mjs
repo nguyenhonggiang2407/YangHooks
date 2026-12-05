@@ -193,3 +193,21 @@ test('mobile keeps endpoint switching, sending and receipt inspection in a bound
   await expect(page.locator('#eventDialog')).toBeVisible();
   await expect(page.locator('#eventRaw')).toContainText('ORDER-001');
 });
+
+test('metadata export excludes payload and client-provided identifiers on mobile', async (t) => {
+  const { page } = await workspace(t, { width: 390, height: 844 });
+  await create(page, 'Private receipts');
+  await page.locator('#sendBody').fill('{"type":"private.event","secret":"do-not-export"}');
+  await send(page, 201);
+  await send(page, 200);
+  const pending = page.waitForEvent('download');
+  await page.locator('#metadataExportBtn').click();
+  const file = await pending;
+  assert.equal(file.suggestedFilename(), 'yanghooks-metadata.json');
+  const result = JSON.parse(readFileSync(await file.path(), 'utf8'));
+  assert.equal(result.view, 'metadata');
+  assert.equal(result.events.length, 1);
+  assert.deepEqual(Object.keys(result.events[0]).sort(), ['bytes', 'duplicates', 'id', 'lastSeen', 'received']);
+  assert.equal(result.events[0].duplicates, 1);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
