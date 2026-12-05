@@ -209,3 +209,28 @@ test('public raw body is bounded with Content-Length and chunked transfer', asyn
   });
   assert.equal(status, 413);
 });
+
+test('metadata export allowlists server fields and is owner scoped', async () => {
+  const owner = await session(),
+    other = await session(),
+    created = await endpoint(owner),
+    path = '/api/endpoints/' + created.endpoint.id,
+    raw = '{"type":"private.event","note":"bí mật"}';
+  const headers = signature(created.secret, raw, 'private-delivery-001');
+  for (const status of [201, 200])
+    assert.equal((await fetch(base + created.endpoint.path, { method: 'POST', headers, body: raw })).status, status);
+  const response = await request(owner, path + '/export?view=metadata');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-disposition'), /yanghooks-metadata.json/);
+  const result = await response.json();
+  assert.equal(result.view, 'metadata');
+  assert.equal(result.events.length, 1);
+  const record = result.events[0];
+  assert.deepEqual(Object.keys(record).sort(), ['bytes', 'duplicates', 'id', 'lastSeen', 'received']);
+  assert.equal(record.bytes, Buffer.byteLength(raw));
+  assert.equal(record.duplicates, 1);
+  assert.equal((await request(other, path + '/export?view=metadata')).status, 404);
+  assert.equal((await request(owner, path + '/export?view=unexpected')).status, 400);
+  const full = await (await request(owner, path + '/export')).json();
+  assert.equal(full.events[0].raw, raw);
+});

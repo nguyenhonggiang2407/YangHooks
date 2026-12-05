@@ -73,7 +73,7 @@ Remove-Item Env:YANGHOOKS_SECRET
 - **Gửi lại có kiểm soát:** cùng endpoint + delivery ID + body byte trả lại receipt cũ. Cùng ID nhưng body khác bị từ chối. Chữ ký luôn phải hợp lệ kể cả khi nhận trùng.
 - **Xoay khóa:** khóa mới được cấp một lần qua mutation; mọi API đọc và export loại khóa khỏi response. Chữ ký khóa cũ mất hiệu lực ngay; receipt cũ được giữ.
 - **Trình gửi thử:** ký và gửi về đúng cổng loopback của máy chủ đang chạy; người dùng không thể nhập URL đích khác. Các chế độ chữ ký sai/quá hạn vẫn đi qua route nhận thật.
-- **Xem & xuất:** tìm theo loại sự kiện, delivery ID hoặc nội dung, mở body chính xác đã ký, tải một receipt hoặc xuất toàn bộ lịch sử JSON. Chỉ lưu một số header cho phép; loại Authorization, Cookie, API key và chữ ký.
+- **Xem & xuất:** tìm theo loại sự kiện, delivery ID hoặc nội dung, mở body chính xác đã ký, tải một receipt hoặc xuất toàn bộ lịch sử JSON. Chế độ Xuất thống kê chỉ gồm ID receipt do server tạo, số byte, thời gian và số lần trùng; không có body/header/preview/checksum/loại sự kiện/delivery ID. Vẫn cần xem lại metadata trước khi chia sẻ. Chỉ lưu một số header cho phép; loại Authorization, Cookie, API key và chữ ký.
 - **Workspace:** cookie HttpOnly/SameSite=Strict, token phiên lưu dạng hash, CSRF/Origin/Host guards cho API quản trị, CSP và static allowlist. Phân quyền owner trên mọi thao tác dữ liệu/cấu hình.
 
 Các request hợp lệ được ghi trong transaction SQLite; ràng buộc UNIQUE(endpoint_id, delivery) ngăn tạo hai receipt cho cùng ID. Version cấu hình không đổi khi nhận dữ liệu nên lượt nhận mới không gây xung đột giả cho nút tạm dừng.

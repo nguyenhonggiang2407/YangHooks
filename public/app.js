@@ -451,6 +451,14 @@ $('exportBtn').addEventListener('click', () =>
     ),
   ),
 );
+$('metadataExportBtn').addEventListener('click', () =>
+  task($('metadataExportBtn'), async () =>
+    download(
+      await api('/api/endpoints/' + state.currentId + '/export?view=metadata', 'GET', undefined, true),
+      'yanghooks-metadata.json',
+    ),
+  ),
+);
 $('downloadEventBtn').addEventListener('click', () =>
   download(
     new Blob([JSON.stringify({ protocol: 'yanghooks-v1', event: state.event }, null, 2)], {

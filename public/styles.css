@@ -1238,3 +1238,13 @@ dd {
     transition: none !important;
   }
 }
+
+.metadata-export {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.metadata-export span {
+  font-size: 11px;
+  color: inherit;
+  flex: 1 1 140px;
+}
